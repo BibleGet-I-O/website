@@ -38,7 +38,10 @@
   },
   "Reader": {
     "toolbar": "Opções de leitura",
-    "annotations": { "label": "Anotações", "title": "Marcar as pessoas e os lugares nomeados no texto" },
+    "annotations": {
+      "label": "Anotações",
+      "title": "Marcar as pessoas e os lugares nomeados no texto"
+    },
     "mentions": {
       "underReview": "Esta identificação ainda está em revisão",
       "allVerses": "{count, plural, one {# versículo no índice} other {Todos os # versículos no índice}}",
@@ -179,7 +182,37 @@
     "mainNav": "Navegação principal",
     "language": "Idioma",
     "api": "API",
-    "docs": "Documentação"
+    "docs": "Documentação",
+    "statistics": "Estatísticas"
+  },
+  "Statistics": {
+    "title": "Estatísticas",
+    "intro": "Como a API do BibleGet é usada, resumido todos os meses a partir do seu registo de pedidos. O registo é guardado doze meses e depois apagado; estes números não contêm o texto dos pedidos nem dados pessoais.",
+    "unavailable": "As estatísticas não estão disponíveis neste momento.",
+    "empty": "Ainda não há nada para mostrar.",
+    "monthlyTitle": "Pedidos por mês",
+    "totalRequests": "pedidos desde {first}",
+    "monthlyChart": "Pedidos por mês de {first} a {last}, até {peak} num mês",
+    "legendReal": "Programadores, plugins e outros clientes",
+    "legendReader": "O leitor deste site",
+    "yearlyTitle": "Pedidos por ano",
+    "year": "Ano",
+    "requests": "Pedidos",
+    "readerRequests": "Leitor do site",
+    "recentTitle": "Os últimos sete dias",
+    "recentChart": "Pedidos por quarto de hora de {from} a {to}, até {peak} num quarto de hora",
+    "versesTitle": "Versículos mais citados",
+    "versesNote": "Um versículo conta quando é pedido pelo número, isolado ou num intervalo. Ficam de fora os capítulos inteiros abertos no leitor deste site e as verificações de disponibilidade.",
+    "allTime": "De sempre",
+    "byYear": "O versículo mais citado de cada ano",
+    "hits": "{count, plural, one {# vez} other {# vezes}}",
+    "editionsTitle": "Edições",
+    "editionsNote": "Versículos pedidos pelo número, por edição, de sempre.",
+    "countriesTitle": "De onde vinham os pedidos",
+    "countriesNote": "Dos anos da versão anterior da API, que registava o país de cada pedido. A versão atual não guarda a localização.",
+    "communityTitle": "Comunidade",
+    "applications": "Projetos de programadores aprovados",
+    "installations": "Instalações de plugins vistas nos últimos 30 dias"
   },
   "Review": {
     "title": "Revisão",

@@ -38,7 +38,10 @@
   },
   "Reader": {
     "toolbar": "Options de lecture",
-    "annotations": { "label": "Annotations", "title": "Marquer les personnes et les lieux nommés dans le texte" },
+    "annotations": {
+      "label": "Annotations",
+      "title": "Marquer les personnes et les lieux nommés dans le texte"
+    },
     "mentions": {
       "underReview": "Cette identification est encore en cours de révision",
       "allVerses": "{count, plural, one {# verset dans l'index} other {Les # versets dans l'index}}",
@@ -179,7 +182,37 @@
     "mainNav": "Navigation principale",
     "language": "Langue",
     "api": "API",
-    "docs": "Documentation"
+    "docs": "Documentation",
+    "statistics": "Statistiques"
+  },
+  "Statistics": {
+    "title": "Statistiques",
+    "intro": "Comment l'API BibleGet est utilisée, établi chaque mois à partir de son journal de requêtes. Le journal est conservé douze mois puis supprimé ; ces chiffres ne contiennent ni le texte des requêtes ni données personnelles.",
+    "unavailable": "Les statistiques ne sont pas disponibles pour le moment.",
+    "empty": "Il n'y a encore rien à afficher.",
+    "monthlyTitle": "Requêtes par mois",
+    "totalRequests": "requêtes depuis {first}",
+    "monthlyChart": "Requêtes par mois de {first} à {last}, jusqu'à {peak} en un mois",
+    "legendReal": "Développeurs, plugins et autres clients",
+    "legendReader": "Le lecteur de ce site",
+    "yearlyTitle": "Requêtes par an",
+    "year": "Année",
+    "requests": "Requêtes",
+    "readerRequests": "Lecteur du site",
+    "recentTitle": "Les sept derniers jours",
+    "recentChart": "Requêtes par quart d'heure du {from} au {to}, jusqu'à {peak} en un quart d'heure",
+    "versesTitle": "Versets les plus cités",
+    "versesNote": "Un verset compte lorsqu'il est demandé par son numéro, seul ou dans une plage. Les chapitres entiers ouverts dans le lecteur de ce site et les contrôles de disponibilité sont exclus.",
+    "allTime": "Depuis toujours",
+    "byYear": "Le verset le plus cité de chaque année",
+    "hits": "{count, plural, one {# fois} other {# fois}}",
+    "editionsTitle": "Éditions",
+    "editionsNote": "Versets demandés par numéro, par édition, depuis toujours.",
+    "countriesTitle": "D'où venaient les requêtes",
+    "countriesNote": "Issu des années de la version précédente de l'API, qui enregistrait le pays de chaque requête. La version actuelle ne conserve aucune localisation.",
+    "communityTitle": "Communauté",
+    "applications": "Projets de développeurs approuvés",
+    "installations": "Installations de plugins vues ces 30 derniers jours"
   },
   "Review": {
     "title": "Relecture",

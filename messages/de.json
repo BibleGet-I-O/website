@@ -38,7 +38,10 @@
   },
   "Reader": {
     "toolbar": "Leseoptionen",
-    "annotations": { "label": "Anmerkungen", "title": "Die im Text genannten Personen und Orte markieren" },
+    "annotations": {
+      "label": "Anmerkungen",
+      "title": "Die im Text genannten Personen und Orte markieren"
+    },
     "mentions": {
       "underReview": "Diese Identifizierung wird noch geprüft",
       "allVerses": "{count, plural, one {# Vers im Register} other {Alle # Verse im Register}}",
@@ -179,7 +182,37 @@
     "mainNav": "Hauptnavigation",
     "language": "Sprache",
     "api": "API",
-    "docs": "Dokumentation"
+    "docs": "Dokumentation",
+    "statistics": "Statistiken"
+  },
+  "Statistics": {
+    "title": "Statistiken",
+    "intro": "Wie die BibleGet-API genutzt wird, jeden Monat aus ihrem Anfrageprotokoll zusammengefasst. Das Protokoll selbst wird zwölf Monate aufbewahrt und dann gelöscht; diese Zahlen enthalten weder den Text der Anfragen noch personenbezogene Daten.",
+    "unavailable": "Die Statistiken sind derzeit nicht verfügbar.",
+    "empty": "Es gibt noch nichts anzuzeigen.",
+    "monthlyTitle": "Anfragen pro Monat",
+    "totalRequests": "Anfragen seit {first}",
+    "monthlyChart": "Anfragen pro Monat von {first} bis {last}, bis zu {peak} in einem Monat",
+    "legendReal": "Entwickler, Plugins und andere Clients",
+    "legendReader": "Der Leser dieser Website",
+    "yearlyTitle": "Anfragen pro Jahr",
+    "year": "Jahr",
+    "requests": "Anfragen",
+    "readerRequests": "Leser der Website",
+    "recentTitle": "Die letzten sieben Tage",
+    "recentChart": "Anfragen pro Viertelstunde von {from} bis {to}, bis zu {peak} in einer Viertelstunde",
+    "versesTitle": "Meistzitierte Verse",
+    "versesNote": "Ein Vers zählt, wenn er per Nummer angefragt wird, einzeln oder als Bereich. Ganze Kapitel, die im Leser dieser Website geöffnet werden, und Erreichbarkeitsprüfungen sind ausgenommen.",
+    "allTime": "Aller Zeiten",
+    "byYear": "Der meistzitierte Vers jedes Jahres",
+    "hits": "{count, plural, one {# Mal} other {# Mal}}",
+    "editionsTitle": "Ausgaben",
+    "editionsNote": "Per Nummer angefragte Verse, pro Ausgabe, aller Zeiten.",
+    "countriesTitle": "Woher die Anfragen kamen",
+    "countriesNote": "Aus den Jahren der früheren API-Version, die das Land jeder Anfrage erfasste. Die aktuelle Version speichert keinen Standort.",
+    "communityTitle": "Gemeinschaft",
+    "applications": "Genehmigte Entwicklerprojekte",
+    "installations": "In den letzten 30 Tagen gesehene Plugin-Installationen"
   },
   "Review": {
     "title": "Prüfung",
