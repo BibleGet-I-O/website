@@ -22,27 +22,29 @@ export default async function StatisticsPage({ params }: { params: Promise<{ loc
     // An endpoint without /statistics yet answers 404: say so, as for any other failure we cannot fix here.
     if (!(e instanceof NotFound)) throw e;
   }
-  const monthly = stats?.requests.monthly ?? [];
-  if (!stats || monthly.length === 0) {
+  if (!stats) {
     return (
       <main className="mx-auto w-full max-w-4xl p-4 sm:p-6">
         <h1 className="text-center font-serif text-3xl font-semibold">{t("title")}</h1>
-        <p className="mt-6 text-center text-slate-600 dark:text-slate-400">{t(stats ? "empty" : "unavailable")}</p>
+        <p className="mt-6 text-center text-slate-600 dark:text-slate-400">{t("unavailable")}</p>
       </main>
     );
   }
+  const monthly = stats.requests.monthly;
 
   const names = await getBookNames(locale).catch(() => new Map<number, string>());
   const number = new Intl.NumberFormat(locale);
   const n = (v: number) => number.format(v);
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
   const month = new Intl.DateTimeFormat(locale, { year: "numeric", month: "short", timeZone: "UTC" });
+  const quarter = new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "short", timeZone: "UTC" });
   const monthName = (m: string) => month.format(new Date(`${m}-01T00:00:00Z`));
 
-  const first = monthly[0].month;
-  const last = monthly[monthly.length - 1].month;
+  // Each section stands alone: a month not yet distilled hides the monthly figures, not the rankings or the community.
+  const first = monthly[0]?.month ?? "";
+  const last = monthly[monthly.length - 1]?.month ?? "";
   const total = monthly.reduce((sum, m) => sum + m.requests, 0);
-  const peak = Math.max(...monthly.map((m) => m.requests + m.reader));
+  const peak = Math.max(0, ...monthly.map((m) => m.requests + m.reader));
   const years = yearlyTotals(monthly);
   const recent = stats.requests.quarterHourly;
   const recentPeak = Math.max(0, ...recent.map((q) => q.requests));
@@ -61,51 +63,78 @@ export default async function StatisticsPage({ params }: { params: Promise<{ loc
         <h2 id="stats-monthly" className="font-serif text-2xl font-semibold">
           {t("monthlyTitle")}
         </h2>
-        <p className="mt-1 text-3xl font-semibold tabular-nums">
-          {n(total)} <span className="text-base font-normal text-slate-600 dark:text-slate-400">{t("totalRequests", { first: monthName(first) })}</span>
-        </p>
-        <div className="mt-3">
-          <BarChart
-            bars={monthly.map((m) => ({ label: monthName(m.month), value: m.requests, secondary: m.reader }))}
-            label={t("monthlyChart", { first: monthName(first), last: monthName(last), peak: n(peak) })}
-            format={n}
-          />
-          <div className="flex justify-between text-xs text-slate-600 dark:text-slate-400">
-            <span>{monthName(first)}</span>
-            <span>{monthName(last)}</span>
-          </div>
-          <ul className="mt-2 flex flex-wrap gap-x-4 text-sm">
-            <li className="flex items-center gap-1">
-              <span aria-hidden className="inline-block size-3 bg-sky-600 dark:bg-sky-400" />
-              {t("legendReal")}
-            </li>
-            {hasReader && (
+        {monthly.length === 0 ? (
+          <p className="mt-1 text-slate-600 dark:text-slate-400">{t("empty")}</p>
+        ) : (
+          <>
+          <p className="mt-1 text-3xl font-semibold tabular-nums">
+            {n(total)} <span className="text-base font-normal text-slate-600 dark:text-slate-400">{t("totalRequests", { first: monthName(first) })}</span>
+          </p>
+          <div className="mt-3">
+            <BarChart
+              bars={monthly.map((m) => ({ label: monthName(m.month), value: m.requests, secondary: m.reader }))}
+              label={t("monthlyChart", { first: monthName(first), last: monthName(last), peak: n(peak) })}
+              format={n}
+            />
+            <div className="flex justify-between text-xs text-slate-600 dark:text-slate-400">
+              <span>{monthName(first)}</span>
+              <span>{monthName(last)}</span>
+            </div>
+            <ul className="mt-2 flex flex-wrap gap-x-4 text-sm">
               <li className="flex items-center gap-1">
-                <span aria-hidden className="inline-block size-3 bg-amber-500 dark:bg-amber-400" />
-                {t("legendReader")}
+                <span aria-hidden className="inline-block size-3 bg-sky-600 dark:bg-sky-400" />
+                {t("legendReal")}
               </li>
-            )}
-          </ul>
-        </div>
-        <h3 className="mt-6 text-lg font-semibold">{t("yearlyTitle")}</h3>
-        <table className="mt-2 w-full max-w-md text-left text-sm tabular-nums">
-          <thead>
-            <tr className="border-b border-slate-200 dark:border-slate-800">
-              <th scope="col" className="py-1 pr-4 font-medium">{t("year")}</th>
-              <th scope="col" className="py-1 pr-4 text-right font-medium">{t("requests")}</th>
-              {hasReader && <th scope="col" className="py-1 text-right font-medium">{t("readerRequests")}</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {years.map((y) => (
-              <tr key={y.year} className="border-b border-slate-100 dark:border-slate-900">
-                <th scope="row" className="py-1 pr-4 font-normal">{y.year}</th>
-                <td className="py-1 pr-4 text-right">{n(y.requests)}</td>
-                {hasReader && <td className="py-1 text-right">{n(y.reader)}</td>}
+              {hasReader && (
+                <li className="flex items-center gap-1">
+                  <span aria-hidden className="inline-block size-3 bg-amber-500 dark:bg-amber-400" />
+                  {t("legendReader")}
+                </li>
+              )}
+            </ul>
+            <details className="mt-2 text-sm">
+              <summary className="cursor-pointer text-sky-700 dark:text-sky-400">{t("monthlyFigures")}</summary>
+              <table className="mt-2 w-full max-w-md text-left tabular-nums">
+                <thead>
+                  <tr className="border-b border-slate-200 dark:border-slate-800">
+                    <th scope="col" className="py-1 pr-4 font-medium">{t("month")}</th>
+                    <th scope="col" className="py-1 pr-4 text-right font-medium">{t("requests")}</th>
+                    {hasReader && <th scope="col" className="py-1 text-right font-medium">{t("readerRequests")}</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {monthly.map((m) => (
+                    <tr key={m.month} className="border-b border-slate-100 dark:border-slate-900">
+                      <th scope="row" className="py-1 pr-4 font-normal">{monthName(m.month)}</th>
+                      <td className="py-1 pr-4 text-right">{n(m.requests)}</td>
+                      {hasReader && <td className="py-1 text-right">{n(m.reader)}</td>}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </details>
+          </div>
+          <h3 className="mt-6 text-lg font-semibold">{t("yearlyTitle")}</h3>
+          <table className="mt-2 w-full max-w-md text-left text-sm tabular-nums">
+            <thead>
+              <tr className="border-b border-slate-200 dark:border-slate-800">
+                <th scope="col" className="py-1 pr-4 font-medium">{t("year")}</th>
+                <th scope="col" className="py-1 pr-4 text-right font-medium">{t("requests")}</th>
+                {hasReader && <th scope="col" className="py-1 text-right font-medium">{t("readerRequests")}</th>}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {years.map((y) => (
+                <tr key={y.year} className="border-b border-slate-100 dark:border-slate-900">
+                  <th scope="row" className="py-1 pr-4 font-normal">{y.year}</th>
+                  <td className="py-1 pr-4 text-right">{n(y.requests)}</td>
+                  {hasReader && <td className="py-1 text-right">{n(y.reader)}</td>}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          </>
+        )}
       </section>
 
       {recent.length > 1 && (
@@ -121,46 +150,67 @@ export default async function StatisticsPage({ params }: { params: Promise<{ loc
               peak: n(recentPeak),
             })}
           />
+          <details className="mt-2 text-sm">
+            <summary className="cursor-pointer text-sky-700 dark:text-sky-400">{t("recentFigures")}</summary>
+            <table className="mt-2 w-full max-w-sm text-left tabular-nums">
+              <thead>
+                <tr className="border-b border-slate-200 dark:border-slate-800">
+                  <th scope="col" className="py-1 pr-4 font-medium">{t("time")}</th>
+                  <th scope="col" className="py-1 text-right font-medium">{t("requests")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recent.map((q) => (
+                  <tr key={q.ts} className="border-b border-slate-100 dark:border-slate-900">
+                    <th scope="row" className="py-1 pr-4 font-normal">{quarter.format(new Date(q.ts))}</th>
+                    <td className="py-1 text-right">{n(q.requests)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </details>
         </section>
       )}
 
-      <section aria-labelledby="stats-verses">
-        <h2 id="stats-verses" className="font-serif text-2xl font-semibold">
-          {t("versesTitle")}
-        </h2>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{t("versesNote")}</p>
-        <h3 className="mt-4 text-lg font-semibold">{t("allTime")}</h3>
-        <ol className="mt-2 list-decimal space-y-1 pl-6 tabular-nums">
-          {stats.verses.allTime.map((v) => (
-            <li key={`${v.book}-${v.chapter}-${v.verse}`}>
-              <span className="font-medium">{verseLabel(v, names)}</span>{" "}
-              <span className="text-slate-600 dark:text-slate-400">{t("hits", { count: v.hits })}</span>
-            </li>
-          ))}
-        </ol>
-        {ranked.length > 0 && (
-          <>
-            <h3 className="mt-6 text-lg font-semibold">{t("byYear")}</h3>
-            <table className="mt-2 w-full text-left text-sm tabular-nums">
-              <tbody>
-                {ranked.map((year) => {
-                  const [top, ...rest] = stats.verses.byYear[year];
-                  return (
-                    <tr key={year} className="border-b border-slate-100 align-baseline dark:border-slate-900">
-                      <th scope="row" className="py-1 pr-4 font-normal">{year}</th>
-                      <td className="py-1 pr-4 font-medium">{verseLabel(top, names)}</td>
-                      <td className="py-1 pr-4 text-right">{n(top.hits)}</td>
-                      <td className="hidden py-1 text-slate-600 sm:table-cell dark:text-slate-400">
-                        {rest.slice(0, 2).map((v) => verseLabel(v, names)).join(" · ")}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </>
-        )}
-      </section>
+      {(stats.verses.allTime.length > 0 || ranked.length > 0) && (
+        <section aria-labelledby="stats-verses">
+          <h2 id="stats-verses" className="font-serif text-2xl font-semibold">
+            {t("versesTitle")}
+          </h2>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{t("versesNote")}</p>
+          <h3 className="mt-4 text-lg font-semibold">{t("allTime")}</h3>
+          <ol className="mt-2 list-decimal space-y-1 pl-6 tabular-nums">
+            {stats.verses.allTime.map((v) => (
+              <li key={`${v.book}-${v.chapter}-${v.verse}`}>
+                <span className="font-medium">{verseLabel(v, names)}</span>{" "}
+                <span className="text-slate-600 dark:text-slate-400">{t("hits", { count: v.hits })}</span>
+              </li>
+            ))}
+          </ol>
+          {ranked.length > 0 && (
+            <>
+              <h3 className="mt-6 text-lg font-semibold">{t("byYear")}</h3>
+              <table className="mt-2 w-full text-left text-sm tabular-nums">
+                <tbody>
+                  {ranked.map((year) => {
+                    const [top, ...rest] = stats.verses.byYear[year];
+                    return (
+                      <tr key={year} className="border-b border-slate-100 align-baseline dark:border-slate-900">
+                        <th scope="row" className="py-1 pr-4 font-normal">{year}</th>
+                        <td className="py-1 pr-4 font-medium">{verseLabel(top, names)}</td>
+                        <td className="py-1 pr-4 text-right">{n(top.hits)}</td>
+                        <td className="hidden py-1 text-slate-600 sm:table-cell dark:text-slate-400">
+                          {rest.slice(0, 2).map((v) => verseLabel(v, names)).join(" · ")}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </>
+          )}
+        </section>
+      )}
 
       {stats.editions.length > 0 && (
         <section aria-labelledby="stats-editions">

@@ -61,8 +61,21 @@ describe("statistics page", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Statistics" })).toBeTruthy();
     expect(screen.getByText("3,500")).toBeTruthy(); // 1000 + 2500 real requests; the reader's 400 are apart
     expect(screen.getByRole("heading", { name: "Requests per year" })).toBeTruthy();
-    expect(screen.getByRole("columnheader", { name: "Website reader" })).toBeTruthy();
-    expect(screen.getByRole("row", { name: /2026 2,500 400/ })).toBeTruthy();
+    const yearly = screen.getByRole("heading", { name: "Requests per year" }).nextElementSibling as HTMLElement;
+    expect(within(yearly).getByRole("columnheader", { name: "Website reader" })).toBeTruthy();
+    expect(within(yearly).getByRole("row", { name: "2026 2,500 400" })).toBeTruthy();
+  });
+
+  it("listsTheFiguresOfBothChartsInTables", async () => {
+    getStatistics.mockResolvedValue(stats());
+    await page();
+    const monthly = screen.getByText("The figures for each month").closest("details") as HTMLElement;
+    expect(within(monthly).getByRole("columnheader", { name: "Month" })).toBeTruthy();
+    expect(within(monthly).getByRole("row", { name: "Dec 2025 1,000 0" })).toBeTruthy();
+    expect(within(monthly).getByRole("row", { name: "Jan 2026 2,500 400" })).toBeTruthy();
+    const recent = screen.getByText("The figures for each quarter hour").closest("details") as HTMLElement;
+    expect(within(recent).getByRole("columnheader", { name: "Time (UTC)" })).toBeTruthy();
+    expect(within(recent).getAllByRole("row").slice(1).map((r) => r.textContent)).toEqual(["2/10/26, 10:00 AM4", "2/10/26, 10:15 AM9"]);
   });
 
   it("namesTheVersesAndFormatsTheirHitsAndEachYearsTopVerse", async () => {
@@ -111,10 +124,23 @@ describe("statistics page", () => {
     expect(screen.getByText("The statistics are not available right now.")).toBeTruthy();
   });
 
-  it("saysThereIsNothingToShowWhenThereAreNoMonths", async () => {
+  it("saysThereAreNoMonthsYetButShowsTheOtherSections", async () => {
     getStatistics.mockResolvedValue(stats({ requests: { monthly: [], quarterHourly: [] } }));
     await page();
-    expect(screen.getByText("There is nothing to show yet.")).toBeTruthy();
+    const months = screen.getByRole("region", { name: "Requests per month" });
+    expect(within(months).getByText("There is nothing to show yet.")).toBeTruthy();
+    expect(within(months).queryByRole("img")).toBeNull();
+    expect(screen.getByRole("heading", { name: "Most quoted verses" })).toBeTruthy();
+    expect(screen.getByText("NABRE")).toBeTruthy();
+    expect(screen.getByText("Italy")).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Community" })).getByText("7")).toBeTruthy();
+  });
+
+  it("leavesOutTheVersesSectionWithoutAnyRanking", async () => {
+    getStatistics.mockResolvedValue(stats({ verses: { allTime: [], byYear: {} } }));
+    await page();
+    expect(screen.queryByRole("heading", { name: "Most quoted verses" })).toBeNull();
+    expect(screen.getByRole("heading", { name: "Requests per month" })).toBeTruthy();
   });
 
   it("letsOtherFailuresReachTheErrorBoundary", async () => {

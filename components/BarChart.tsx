@@ -2,7 +2,8 @@ export type Bar = { label: string; value: number; secondary?: number };
 
 /**
  * A stacked bar chart in plain SVG (no script): each bar is `value`, with `secondary` stacked above it. The
- * title of every bar names it for hover and screen readers; `label` describes the whole chart.
+ * title of every bar names it on hover; `label` describes the whole chart for screen readers, and the page lists the
+ * figures in a table.
  */
 export function BarChart({ bars, label, format }: { bars: Bar[]; label: string; format: (n: number) => string }) {
   const height = 100;
