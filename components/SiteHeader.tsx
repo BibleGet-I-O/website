@@ -27,6 +27,9 @@ export function SiteHeader({ auth }: { auth: React.ReactNode }) {
             <Link href="/docs" className="hover:underline">
               {h("docs")}
             </Link>
+            <Link href="/statistics" className="hover:underline">
+              {h("statistics")}
+            </Link>
             <Link href="/scalar" className="hover:underline">
               {h("api")}
             </Link>

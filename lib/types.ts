@@ -130,3 +130,21 @@ export type MentionEntity = {
 };
 
 export type Chapter = { rows: VerseRow[]; truncated: boolean; expectedVerses: number; entities?: Record<string, MentionEntity> };
+
+/** A verse of the statistics: the universal book number, and how many times it was asked for by number. */
+export type StatisticsVerse = { book: number; chapter: number; verse: number; hits: number };
+
+/** The endpoint's GET /statistics: real use only (not the website's own reader keys, not uptime probes). */
+export type Statistics = {
+  requests: {
+    /** `requests` is real use; `reader` this website's own reader and read keys, counted apart. */
+    monthly: { month: string; requests: number; reader: number }[];
+    /** The newest seven days, per quarter hour. */
+    quarterHourly: { ts: string; requests: number }[];
+  };
+  verses: { allTime: StatisticsVerse[]; byYear: Record<string, StatisticsVerse[]> };
+  editions: { version: string; verses: number }[];
+  /** From the v3 history only: v4 stores no geolocation. */
+  countries: { country: string; requests: number }[];
+  community: { applications: number; installationsActive30d: number };
+};

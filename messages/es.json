@@ -38,7 +38,10 @@
   },
   "Reader": {
     "toolbar": "Opciones de lectura",
-    "annotations": { "label": "Anotaciones", "title": "Marca las personas y los lugares nombrados en el texto" },
+    "annotations": {
+      "label": "Anotaciones",
+      "title": "Marca las personas y los lugares nombrados en el texto"
+    },
     "mentions": {
       "underReview": "Esta identificación todavía está en revisión",
       "allVerses": "{count, plural, one {# versículo en el índice} other {Los # versículos en el índice}}",
@@ -179,7 +182,41 @@
     "mainNav": "Navegación principal",
     "language": "Idioma",
     "api": "API",
-    "docs": "Documentación"
+    "docs": "Documentación",
+    "statistics": "Estadísticas"
+  },
+  "Statistics": {
+    "title": "Estadísticas",
+    "intro": "Cómo se usa la API de BibleGet, elaborado cada mes a partir de su registro de solicitudes. El registro se conserva doce meses y luego se borra; estas cifras no contienen el texto de las consultas ni datos personales.",
+    "unavailable": "Las estadísticas no están disponibles en este momento.",
+    "empty": "Todavía no hay nada que mostrar.",
+    "monthlyTitle": "Solicitudes por mes",
+    "totalRequests": "solicitudes desde {first}",
+    "monthlyChart": "Solicitudes por mes de {first} a {last}, hasta {peak} en un mes",
+    "legendReal": "Desarrolladores, plugins y otros clientes",
+    "legendReader": "El lector de este sitio",
+    "yearlyTitle": "Solicitudes por año",
+    "year": "Año",
+    "requests": "Solicitudes",
+    "readerRequests": "Lector del sitio",
+    "monthlyFigures": "Las cifras de cada mes",
+    "month": "Mes",
+    "recentTitle": "Los últimos siete días",
+    "recentChart": "Solicitudes por cuarto de hora de {from} a {to}, hasta {peak} en un cuarto de hora",
+    "recentFigures": "Las cifras de cada cuarto de hora",
+    "time": "Hora (UTC)",
+    "versesTitle": "Versículos más citados",
+    "versesNote": "Un versículo cuenta cuando se pide por número, solo o en un intervalo. No se incluyen los capítulos enteros abiertos en el lector de este sitio ni las comprobaciones de disponibilidad.",
+    "allTime": "De siempre",
+    "byYear": "El versículo más citado de cada año",
+    "hits": "{count, plural, one {# vez} other {# veces}}",
+    "editionsTitle": "Ediciones",
+    "editionsNote": "Versículos pedidos por número, por edición, de siempre.",
+    "countriesTitle": "De dónde venían las solicitudes",
+    "countriesNote": "De los años de la versión anterior de la API, que registraba el país de cada solicitud. La versión actual no guarda la ubicación.",
+    "communityTitle": "Comunidad",
+    "applications": "Proyectos de desarrolladores aprobados",
+    "installations": "Instalaciones de plugins vistas en los últimos 30 días"
   },
   "Review": {
     "title": "Revisión",

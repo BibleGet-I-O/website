@@ -38,7 +38,10 @@
   },
   "Reader": {
     "toolbar": "Opzioni di lettura",
-    "annotations": { "label": "Annotazioni", "title": "Segna le persone e i luoghi nominati nel testo" },
+    "annotations": {
+      "label": "Annotazioni",
+      "title": "Segna le persone e i luoghi nominati nel testo"
+    },
     "mentions": {
       "underReview": "Questa identificazione è ancora in revisione",
       "allVerses": "{count, plural, one {# versetto nell'indice} other {Tutti i # versetti nell'indice}}",
@@ -179,7 +182,41 @@
     "mainNav": "Navigazione principale",
     "language": "Lingua",
     "api": "API",
-    "docs": "Documentazione"
+    "docs": "Documentazione",
+    "statistics": "Statistiche"
+  },
+  "Statistics": {
+    "title": "Statistiche",
+    "intro": "Come viene usata l'API di BibleGet, elaborata ogni mese a partire dal registro delle richieste. Il registro stesso viene conservato per dodici mesi e poi cancellato; questi dati non contengono il testo delle richieste né dati personali.",
+    "unavailable": "Le statistiche non sono disponibili al momento.",
+    "empty": "Non c'è ancora nulla da mostrare.",
+    "monthlyTitle": "Richieste al mese",
+    "totalRequests": "richieste da {first}",
+    "monthlyChart": "Richieste al mese da {first} a {last}, fino a {peak} in un mese",
+    "legendReal": "Sviluppatori, plugin e altri client",
+    "legendReader": "Il lettore di questo sito",
+    "yearlyTitle": "Richieste all'anno",
+    "year": "Anno",
+    "requests": "Richieste",
+    "readerRequests": "Lettore del sito",
+    "monthlyFigures": "I dati di ogni mese",
+    "month": "Mese",
+    "recentTitle": "Gli ultimi sette giorni",
+    "recentChart": "Richieste ogni quarto d'ora da {from} a {to}, fino a {peak} in un quarto d'ora",
+    "recentFigures": "I dati di ogni quarto d'ora",
+    "time": "Ora (UTC)",
+    "versesTitle": "I versetti più citati",
+    "versesNote": "Un versetto conta quando viene richiesto per numero, da solo o in un intervallo. Sono esclusi i capitoli interi aperti nel lettore di questo sito e i controlli di disponibilità.",
+    "allTime": "Di sempre",
+    "byYear": "Il versetto più citato di ogni anno",
+    "hits": "{count, plural, one {# volta} other {# volte}}",
+    "editionsTitle": "Edizioni",
+    "editionsNote": "Versetti richiesti per numero, per edizione, di sempre.",
+    "countriesTitle": "Da dove arrivavano le richieste",
+    "countriesNote": "Dagli anni della versione precedente dell'API, che registrava il paese di ogni richiesta. La versione attuale non conserva la posizione.",
+    "communityTitle": "Comunità",
+    "applications": "Progetti di sviluppatori approvati",
+    "installations": "Installazioni di plugin viste negli ultimi 30 giorni"
   },
   "Review": {
     "title": "Revisione",

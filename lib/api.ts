@@ -2,7 +2,7 @@ import "server-only";
 import { versesIn } from "@/lib/chapters";
 import { ESTHER } from "./esther";
 import { MENTION_EDITIONS, toMentionEntities, toMentions, withKnownEntities } from "./mentions";
-import type { Access, Book, Chapter, Edition, EditionIndex, IntroBlock, IntroHeading, Introduction, Note, NoteMarker, NoteRef, PrintedPiece, Sic, VerseRow } from "./types";
+import type { Access, Book, Chapter, Edition, EditionIndex, IntroBlock, IntroHeading, Introduction, Note, NoteMarker, NoteRef, PrintedPiece, Sic, Statistics, StatisticsVerse, VerseRow } from "./types";
 
 export class ApiUnavailable extends Error {
   constructor(message = "The BibleGet endpoint is unavailable") {
@@ -535,4 +535,50 @@ export async function getChapter(p: ChapterParams): Promise<Chapter> {
 export async function getVerses(p: ChapterParams & { verse: number }): Promise<VerseRow[]> {
   const body = await quoteRequest(p, `${p.bookAbbrev}${p.chapter}:${p.verse}`);
   return (body.results ?? []).map((r) => toRow(r, body.notes));
+}
+
+const STATISTICS: FetchInit = { next: { revalidate: 3600 } };
+
+function verseList(raw: unknown): StatisticsVerse[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.map((v) => ({ book: Number(v?.book) || 0, chapter: Number(v?.chapter) || 0, verse: Number(v?.verse) || 0, hits: Number(v?.hits) || 0 }));
+}
+
+/**
+ * How the API is used, from the endpoint's `/statistics` (distilled monthly): requests over time, the most
+ * quoted verses, editions, countries (v3 history) and the community. Real use only: this website's own reader
+ * keys and uptime probes are left out of the verse rankings by the endpoint. Fields the endpoint omits come
+ * back empty, so an older endpoint shows an empty page instead of failing.
+ */
+export async function getStatistics(): Promise<Statistics> {
+  const b = (await request("/statistics?top=10", "visitor", STATISTICS)) as Record<string, any>;
+  const byYear: Record<string, StatisticsVerse[]> = {};
+  for (const [year, list] of Object.entries(b.verses?.by_year ?? {})) byYear[year] = verseList(list);
+  return {
+    requests: {
+      monthly: (b.requests?.monthly ?? []).map((m: Record<string, unknown>) => ({ month: String(m.month), requests: Number(m.requests) || 0, reader: Number(m.reader) || 0 })),
+      quarterHourly: (b.requests?.quarter_hourly ?? []).map((q: Record<string, unknown>) => ({ ts: String(q.ts), requests: Number(q.requests) || 0 })),
+    },
+    verses: { allTime: verseList(b.verses?.all_time), byYear },
+    editions: (b.editions ?? []).map((e: Record<string, unknown>) => ({ version: String(e.version), verses: Number(e.verses) || 0 })),
+    countries: (b.countries ?? []).map((c: Record<string, unknown>) => ({ country: String(c.country), requests: Number(c.requests) || 0 })),
+    community: { applications: Number(b.community?.applications) || 0, installationsActive30d: Number(b.community?.installations_active_30d) || 0 },
+  };
+}
+
+/** The API's name for each UI locale in `/metadata/biblebooks`. */
+const BOOK_LANGUAGE: Record<string, string> = { en: "ENGLISH", it: "ITALIAN", es: "SPANISH", fr: "FRENCH", de: "GERMAN", pt: "PORTUGUESE" };
+
+/** The books' full names in the UI locale (English where the API has none), by universal book number. */
+export async function getBookNames(locale: string): Promise<Map<number, string>> {
+  const body = (await request("/metadata/biblebooks", "visitor", METADATA)) as { results?: string[][][]; languages?: string[] };
+  const languages = body.languages ?? [];
+  const col = Math.max(0, languages.indexOf(BOOK_LANGUAGE[locale] ?? "ENGLISH"));
+  const english = Math.max(0, languages.indexOf("ENGLISH"));
+  const names = new Map<number, string>();
+  (body.results ?? []).forEach((book, i) => {
+    const name = (book?.[col]?.[0] || book?.[english]?.[0] || "").split(" | ")[0].trim();
+    if (name) names.set(i + 1, name);
+  });
+  return names;
 }
