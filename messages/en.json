@@ -193,6 +193,8 @@
     "legendReal": "Developers, plugins and other clients",
     "legendReader": "This website's reader",
     "yearlyTitle": "Requests per year",
+    "yearlyChart": "Requests per year from {first} to {last}, up to {peak} in a year",
+    "yearlyFigures": "The figures for each year",
     "year": "Year",
     "requests": "Requests",
     "readerRequests": "Website reader",

@@ -196,6 +196,8 @@
     "legendReal": "Desarrolladores, plugins y otros clientes",
     "legendReader": "El lector de este sitio",
     "yearlyTitle": "Solicitudes por año",
+    "yearlyChart": "Solicitudes por año de {first} a {last}, hasta {peak} en un año",
+    "yearlyFigures": "Las cifras de cada año",
     "year": "Año",
     "requests": "Solicitudes",
     "readerRequests": "Lector del sitio",
