@@ -60,8 +60,10 @@ describe("statistics page", () => {
     await page();
     expect(screen.getByRole("heading", { level: 1, name: "Statistics" })).toBeTruthy();
     expect(screen.getByText("3,500")).toBeTruthy(); // 1000 + 2500 real requests; the reader's 400 are apart
-    expect(screen.getByRole("heading", { name: "Requests per year" })).toBeTruthy();
-    const yearly = screen.getByRole("heading", { name: "Requests per year" }).nextElementSibling as HTMLElement;
+    // the total stands above every section, under the title
+    expect(screen.getByText("3,500").closest("header")).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: "Requests per year" })).toBeTruthy();
+    const yearly = screen.getByText("The figures for each year").closest("details") as HTMLElement;
     expect(within(yearly).getByRole("columnheader", { name: "Website reader" })).toBeTruthy();
     expect(within(yearly).getByRole("row", { name: "2026 2,500 400" })).toBeTruthy();
   });
@@ -104,6 +106,7 @@ describe("statistics page", () => {
     const charts = screen.getAllByRole("img");
     expect(charts.map((c) => c.getAttribute("aria-label"))).toEqual([
       expect.stringMatching(/^Requests per month from Dec 2025 to Jan 2026, up to 2,900 in a month$/),
+      expect.stringMatching(/^Requests per year from 2025 to 2026, up to 2,900 in a year$/),
       expect.stringMatching(/^Requests per quarter hour from .* up to 9 in a quarter hour$/),
     ]);
   });
@@ -130,6 +133,8 @@ describe("statistics page", () => {
     const months = screen.getByRole("region", { name: "Requests per month" });
     expect(within(months).getByText("There is nothing to show yet.")).toBeTruthy();
     expect(within(months).queryByRole("img")).toBeNull();
+    expect(screen.queryByText(/requests since/)).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Requests per year" })).toBeNull();
     expect(screen.getByRole("heading", { name: "Most quoted verses" })).toBeTruthy();
     expect(screen.getByText("NABRE")).toBeTruthy();
     expect(screen.getByText("Italy")).toBeTruthy();
