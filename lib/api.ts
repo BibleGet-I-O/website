@@ -457,7 +457,9 @@ export type ChapterParams = {
 };
 
 function quoteRequest(p: ChapterParams, query: string, mentions = false): Promise<QuoteBody> {
-  const qs = new URLSearchParams({ query, version: p.sigla });
+  // The book is the edition's own abbreviation (its versionindex), which the shared names may give to another book
+  // (NABRE "Hb" is Habakkuk, Hebrews in the shared names) or lack: ask the API to read it as the edition names it.
+  const qs = new URLSearchParams({ query, version: p.sigla, book_names: "edition" });
   if (p.numbering !== "hebrew") qs.set("numbering", "edition");
   qs.set("return", "json");
   if (mentions) qs.set("mentions", "1");

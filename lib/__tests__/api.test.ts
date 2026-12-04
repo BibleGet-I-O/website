@@ -50,6 +50,7 @@ describe("getChapter", () => {
     await getChapter({ ...base, tradition: "x" });
     const url = quoteCall(fn)[0];
     expect(url).toContain("numbering=edition");
+    expect(url).toContain("book_names=edition");
     expect(url).toContain("query=Ws11");
     expect(url).toContain("return=json");
     expect(url).toContain("text_tradition=x");
