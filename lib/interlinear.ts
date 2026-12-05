@@ -43,6 +43,17 @@ async function orMissing<T>(p: Promise<T>): Promise<T | null> {
   }
 }
 
+/** An optional fetch the endpoint cannot answer now (logged, like loadSecond's), as missing. */
+async function orUnavailable<T>(p: Promise<T | null>): Promise<T | null> {
+  try {
+    return await p;
+  } catch (err) {
+    if (!(err instanceof ApiUnavailable)) throw err;
+    console.error(`[interlinear] a verse printed in this chapter is unavailable (${err.message})`);
+    return null;
+  }
+}
+
 const refKey = (r: VerseRow) => {
   const ref = hebrewRef(r);
   return ref ? `${ref[0]}:${ref[1]}` : null;
@@ -113,14 +124,16 @@ async function load(p: SecondParams): Promise<Second> {
   if (!second) return mode === "whole-chapter" ? { mode, rows: [], truncated: false, book } : { mode: "missing", reason: "chapter" };
   const named = second.entities ? { entities: second.entities } : {};
   if (mode === "whole-chapter") return { mode, rows: second.rows, truncated: second.truncated, book, ...named };
-  return { mode, rows: await withForeignVerses(p, request, second.rows), truncated: second.truncated, book, ...named };
+  // In a capped chapter a foreign verse takes the place of the last row, as in the main column (placeCapped).
+  const rows = await withForeignVerses(p, request, second.rows);
+  return { mode, rows: second.truncated ? rows.slice(0, second.rows.length) : rows, truncated: second.truncated, book, ...named };
 }
 
 /**
  * The second edition's chapter plus its own copy of each main verse printed on this page from another
  * chapter (NABRE prints John 7:53 at the start of John 8: it is fetched as the second edition's John 7:53),
  * so the two pair. Earlier chapters' verses go first, later ones last; a verse the chapter already has is
- * neither fetched nor repeated.
+ * neither fetched nor repeated. A verse the endpoint cannot give now is left out: the chapter still pairs.
  */
 async function withForeignVerses(
   p: SecondParams,
@@ -136,7 +149,7 @@ async function withForeignVerses(
     wanted.push({ chapter: r.chapter, verse: r.verse });
   }
   if (wanted.length === 0) return rows;
-  const fetched = await Promise.all(wanted.map((w) => orMissing(getVerses({ ...request, ...w }))));
+  const fetched = await Promise.all(wanted.map((w) => orUnavailable(orMissing(getVerses({ ...request, ...w })))));
   const extra = fetched.flatMap((x, i) => (x ?? []).filter((r) => key(r) === `${wanted[i].chapter}:${wanted[i].verse}`));
   return [...extra.filter((r) => r.chapter < p.chapter), ...rows, ...extra.filter((r) => r.chapter > p.chapter)];
 }

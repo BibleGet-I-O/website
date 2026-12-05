@@ -19,7 +19,7 @@ import { loadSecond } from "@/lib/interlinear";
 import { buildRows, PSALMS } from "@/lib/parallel";
 import { psalmNote } from "@/lib/why";
 import { PsalmNumber } from "@/components/PsalmNumber";
-import { placeAsPrinted, verseAnchor } from "@/lib/placement";
+import { placeAsPrinted, placeCapped, verseAnchor } from "@/lib/placement";
 import { Spread } from "@/components/Spread";
 import { ChapterNotes, type NoteGroup } from "@/components/ChapterNotes";
 import { chapterFootnotes, NOTE_EDITIONS } from "@/lib/notes";
@@ -152,18 +152,19 @@ export default async function ChapterPage({ params, searchParams }: { params: Pr
     // The page's own text missing is a missing page; the Masoretic text beside it throws NotFound to its caller.
     const loading = getChapter({ ...request, chapter });
     const current: Chapter = chapterMissing === "404" ? await orNotFound(loading) : await loading;
-    // A capped chapter stops at verse 30: the previous chapter's last verse would make it 31 and the next
-    // chapter's would not follow it, so neither is fetched.
-    const prevLast: VerseRow[] =
-      prevVerses && !current.truncated
-        ? await neighbourVerse(getVerses({ ...request, chapter: chapter - 1, verse: prevVerses }))
-        : [];
+    // The previous chapter's last verse, which the edition may print at the start of this one. On a capped
+    // chapter it takes the place of the chapter's last row (placeCapped), so the page keeps the API's count; the
+    // next chapter's first verse would not follow a capped chapter, so it is not fetched.
+    const prevLast: VerseRow[] = prevVerses
+      ? await neighbourVerse(getVerses({ ...request, chapter: chapter - 1, verse: prevVerses }))
+      : [];
     // The prologue is one block before chapter 1: no verse of it is printed elsewhere, nor one of chapter 1 in it.
     const nextFirst =
       chapter !== PROLOGUE && chapter < book.chapters && !current.truncated
         ? await neighbourVerse(getVerses({ ...request, chapter: chapter + 1, verse: 1 }))
         : [];
-    return { rows: placeAsPrinted(prevLast, current.rows, nextFirst, chapter), truncated: current.truncated, ...(current.entities && { entities: current.entities }) };
+    const rows = current.truncated ? placeCapped(prevLast, current.rows, chapter) : placeAsPrinted(prevLast, current.rows, nextFirst, chapter);
+    return { rows, truncated: current.truncated, ...(current.entities && { entities: current.entities }) };
   };
   // Asked at the same time as the chapter; awaited where its icon is built.
   const outline = getBookOutline(edition.sigla, book.bookNum, info.access);

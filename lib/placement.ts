@@ -15,6 +15,16 @@ export function placeAsPrinted(prevLast: VerseRow[], current: VerseRow[], nextFi
 }
 
 /**
+ * A capped chapter (a copyrighted edition's visitor page, cut at the API's 30 rows) as printed: the previous
+ * chapter's last verse when the edition prints it at the start of this one, then this chapter's own rows, cut so
+ * the page still shows as many rows as the API returned (NABRE John 7:53 opens John 8, then 8:1-29). The next
+ * chapter's first verse never belongs here: the chapter does not reach its end.
+ */
+export function placeCapped(prevLast: VerseRow[], current: VerseRow[], chapter: number): VerseRow[] {
+  return placeAsPrinted(prevLast, current, [], chapter).slice(0, current.length);
+}
+
+/**
  * The verse number to print: the edition's label, prefixed with the chapter when the verse belongs to another.
  * An empty label (the rest of a verse whose first words are printed in the chapter before) prints nothing.
  */

@@ -238,6 +238,28 @@ describe("loadSecond", () => {
       expect(second.mode === "aligned" && second.rows.map((r) => `${r.chapter}:${r.verse}`)).toEqual(["7:53", "8:1", "8:2", "8:3"]);
       expect(queriesOf(quotes)).toEqual(["Io8"]);
     });
+
+    it("anUnreachableFetchOfItKeepsTheLoadedChapter", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      mockFetch({ VGCL: [{ abbrev: "Io", bookNum: 50, verses }] }, (_v, q) =>
+        q === "Io7:53" ? new Response("x", { status: 503 }) : [raw(8, 1), raw(8, 2), raw(8, 3)]);
+      const mainRows = [printedHere(7, 53), row(8, 1), row(8, 2), row(8, 3)];
+      const second = await loadSecond({ ...main("NABRE", "Jn", nabre), bookNum: 50, chapter: 8, mainRows, withSigla: "VGCL" });
+      expect(second.mode).toBe("aligned");
+      expect(second.mode === "aligned" && second.rows.map((r) => `${r.chapter}:${r.verse}`)).toEqual(["8:1", "8:2", "8:3"]);
+    });
+
+    it("takesTheLastRowsPlaceInACappedSecondEdition", async () => {
+      // A visitor's capped John 8 (59 verses): the main column is 7:53 and 8:1-29, so the second is too.
+      const long = [10, 10, 10, 10, 10, 10, 53, 59];
+      mockFetch({ VGCL: [{ abbrev: "Io", bookNum: 50, verses: long }] }, (_v, q) =>
+        q === "Io7:53" ? [raw(7, 53)] : range(30, (i) => raw(8, i + 1)));
+      const mainRows = [printedHere(7, 53), ...range(29, (i) => row(8, i + 1))];
+      const second = await loadSecond({ ...main("NABRE", "Jn", idx("NABRE", [book(50, "Jn", long)])), bookNum: 50, chapter: 8, mainRows, withSigla: "VGCL" });
+      expect(second).toMatchObject({ mode: "aligned", truncated: true });
+      const keys = second.mode === "aligned" ? second.rows.map((r) => `${r.chapter}:${r.verse}`) : [];
+      expect(keys).toEqual(["7:53", ...range(29, (i) => `8:${i + 1}`)]);
+    });
   });
 
   it("aSecondEditionWithoutTheBookIsMissing", async () => {

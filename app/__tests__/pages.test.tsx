@@ -561,15 +561,17 @@ describe("chapter", () => {
     expect(Array.from(seven.container.querySelectorAll("sup")).map((e) => e.textContent)).toEqual(["52"]);
   });
 
-  it("doesNotFetchThePreviousChaptersLastVerseForACappedChapter", async () => {
-    // NABRE John 8 capped at 30 verses: 7:53 would make it 31, so it is not fetched or shown.
+  it("opensACappedChapterWithThePreviousChaptersVersePrintedThereAndKeepsItsCount", async () => {
+    // NABRE John 8 capped at 30 verses: 7:53 is printed at its start, so it opens the page and the chapter's own
+    // rows stop one earlier (here, of two returned rows, 8:2 leaves); the next chapter's verse is not fetched.
     const john = { sigla: "NABRE", books: [{ ...book(50, "John", "Jn", 21), versesPerChapter: [51, 25, 36, 54, 47, 71, 53, 59] }] };
     getIndex.mockResolvedValue(john);
-    getChapter.mockResolvedValue({ rows: [verse(8, 1, { printedChapter: 8 })], truncated: true, expectedVerses: 59 });
+    getChapter.mockResolvedValue({ rows: [verse(8, 1, { printedChapter: 8 }), verse(8, 2, { printedChapter: 8 })], truncated: true, expectedVerses: 59 });
     getVerses.mockResolvedValue([verse(7, 53, { printedChapter: 8, label: "7:53" })]);
     const { container } = render(wrap(await ChapterPage(params("nabre", "john", "8"))));
-    expect(getVerses).not.toHaveBeenCalled();
-    expect(Array.from(container.querySelectorAll("sup")).map((e) => e.textContent)).toEqual(["1"]);
+    expect(getVerses).toHaveBeenCalledTimes(1);
+    expect(getVerses).toHaveBeenCalledWith(expect.objectContaining({ chapter: 7, verse: 53 }));
+    expect(Array.from(container.querySelectorAll("sup")).map((e) => e.textContent)).toEqual(["7:53", "1"]);
   });
 
   it("aCappedPublicDomainEditionShowsNoNotice", async () => {
