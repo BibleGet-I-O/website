@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { placeAsPrinted, printedLabel, verseAnchor } from "@/lib/placement";
+import { placeAsPrinted, placeCapped, printedLabel, verseAnchor } from "@/lib/placement";
 import type { VerseRow } from "@/lib/types";
 
 const row = (chapter: number, verse: number, extra: Partial<VerseRow> = {}): VerseRow => ({
@@ -47,6 +47,31 @@ describe("placeAsPrinted", () => {
     const eight = placeAsPrinted(lastOfSeven, [row(8, 1, { printedChapter: 8 }), row(8, 2, { printedChapter: 8 })], [], 8);
     expect(eight.map((r) => r.text)).toEqual(["7:53", "8:1", "8:2"]);
     expect(printedLabel(eight[0], 8)).toBe("7:53");
+  });
+});
+
+describe("placeCapped", () => {
+  const eight = Array.from({ length: 30 }, (_, i) => row(8, i + 1));
+
+  it("opensACappedChapterWithTheVersePrintedThereAndKeepsTheApisCount", () => {
+    // NABRE John 8 for a visitor: 30 rows from the API; 7:53 is printed at its start, so 8:30 leaves the page.
+    const placed = placeCapped([row(7, 53, { printedChapter: 8, label: "7:53" })], eight, 8);
+    expect(placed).toHaveLength(30);
+    expect(placed[0].text).toBe("7:53");
+    expect(placed[29].text).toBe("8:29");
+  });
+
+  it("leavesACappedChapterAsReturnedWhenThePreviousVerseIsPrintedInItsOwnChapter", () => {
+    const placed = placeCapped([row(7, 52)], eight, 8);
+    expect(placed.map((r) => r.text)).toEqual(eight.map((r) => r.text));
+  });
+
+  it("dropsTheCappedChaptersRowsPrintedElsewhere", () => {
+    // A first row printed in the previous chapter (as NABRE Wis 12:1) is not shown here, and is not replaced.
+    const rows = [row(12, 1, { printedChapter: 11, label: "12:1" }), ...eight.slice(1).map((r) => row(12, r.verse))];
+    const placed = placeCapped([], rows, 12);
+    expect(placed).toHaveLength(29);
+    expect(placed[0].text).toBe("12:2");
   });
 });
 
