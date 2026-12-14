@@ -7,8 +7,9 @@ parameter and response, is the interactive [API reference](/scalar).
 ## What the API offers
 
 - **Quotes** (`/quote`): verses by reference, in one or more editions at once, as a reader would cite them:
-  `?query=Jn3,16-18&version=NABRE,CEI2008`. The citation grammar accepts both English (`Jn 3:16`) and European
-  (`Gv 3,16`) notation and book names in many languages. A psalm number is read as a Hebrew number, as in the Nova
+  `?query=Jn3,16-18&version=NABRE,CEI2008`. The citation grammar accepts book names in many languages and both
+  [citation notations](https://github.com/BibleGet-I-O/endpoint/wiki/Citation-Notation): colon notation (`Jn 3:16`)
+  and comma notation (`Gv 3,16`). A psalm number is read as a Hebrew number, as in the Nova
   Vulgata; `numbering=edition` reads it in the edition's own numbering ([the Psalms' two
   numberings](/docs/why-editions-differ#psalm-numbering)). For Esther, `text_tradition` chooses the Greek or the Hebrew
   text ([Esther](/docs/why-editions-differ#esther)).
