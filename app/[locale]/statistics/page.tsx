@@ -3,10 +3,11 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { NotFound, getBookNames, getStatistics } from "@/lib/api";
-import { countryName, rankedYears, verseLabel, yearlyTotals } from "@/lib/statistics";
+import { countryName, pluginName, rankedYears, verseLabel, yearlyTotals } from "@/lib/statistics";
 import type { Statistics } from "@/lib/types";
 import { AreaChart } from "@/components/AreaChart";
 import { BarChart } from "@/components/BarChart";
+import { RankedBars } from "@/components/RankedBars";
 
 /** The statistics page: how the API is used, from the endpoint's monthly distillation of its request log. */
 export default async function StatisticsPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -49,7 +50,6 @@ export default async function StatisticsPage({ params }: { params: Promise<{ loc
   const recent = stats.requests.quarterHourly;
   const recentPeak = Math.max(0, ...recent.map((q) => q.requests));
   const ranked = rankedYears(stats.verses.byYear);
-  const editionMax = Math.max(1, ...stats.editions.map((e) => e.verses));
   const hasReader = monthly.some((m) => m.reader > 0);
   const yearPeak = Math.max(0, ...years.map((y) => y.requests + y.reader));
   const legend = (
@@ -91,11 +91,8 @@ export default async function StatisticsPage({ params }: { params: Promise<{ loc
               bars={monthly.map((m) => ({ label: monthName(m.month), value: m.requests, secondary: m.reader }))}
               label={t("monthlyChart", { first: monthName(first), last: monthName(last), peak: n(peak) })}
               format={n}
+              locale={locale}
             />
-            <div className="flex justify-between text-xs text-slate-600 dark:text-slate-400">
-              <span>{monthName(first)}</span>
-              <span>{monthName(last)}</span>
-            </div>
             {legend}
             <details className="mt-2 text-sm">
               <summary className="cursor-pointer text-sky-700 dark:text-sky-400">{t("monthlyFigures")}</summary>
@@ -132,11 +129,8 @@ export default async function StatisticsPage({ params }: { params: Promise<{ loc
               bars={years.map((y) => ({ label: y.year, value: y.requests, secondary: y.reader }))}
               label={t("yearlyChart", { first: years[0].year, last: years[years.length - 1].year, peak: n(yearPeak) })}
               format={n}
+              locale={locale}
             />
-            <div className="flex justify-between text-xs text-slate-600 dark:text-slate-400">
-              <span>{years[0].year}</span>
-              <span>{years[years.length - 1].year}</span>
-            </div>
             {legend}
             <details className="mt-2 text-sm">
               <summary className="cursor-pointer text-sky-700 dark:text-sky-400">{t("yearlyFigures")}</summary>
@@ -168,14 +162,17 @@ export default async function StatisticsPage({ params }: { params: Promise<{ loc
           <h2 id="stats-recent" className="font-serif text-2xl font-semibold">
             {t("recentTitle")}
           </h2>
-          <AreaChart
-            points={recent.map((q) => ({ label: q.ts, value: q.requests }))}
-            label={t("recentChart", {
-              from: date.format(new Date(recent[0].ts)),
-              to: date.format(new Date(recent[recent.length - 1].ts)),
-              peak: n(recentPeak),
-            })}
-          />
+          <div className="mt-3">
+            <AreaChart
+              points={recent.map((q) => ({ label: date.format(new Date(q.ts)), value: q.requests }))}
+              label={t("recentChart", {
+                from: date.format(new Date(recent[0].ts)),
+                to: date.format(new Date(recent[recent.length - 1].ts)),
+                peak: n(recentPeak),
+              })}
+              locale={locale}
+            />
+          </div>
           <details className="mt-2 text-sm">
             <summary className="cursor-pointer text-sky-700 dark:text-sky-400">{t("recentFigures")}</summary>
             <table className="mt-2 w-full max-w-sm text-left tabular-nums">
@@ -244,15 +241,7 @@ export default async function StatisticsPage({ params }: { params: Promise<{ loc
             {t("editionsTitle")}
           </h2>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{t("editionsNote")}</p>
-          <ul className="mt-3 space-y-1">
-            {stats.editions.map((e) => (
-              <li key={e.version} className="flex items-center gap-3 text-sm">
-                <span className="w-20 shrink-0 font-medium">{e.version}</span>
-                <span aria-hidden className="h-3 rounded-sm bg-sky-600 dark:bg-sky-400" style={{ width: `${(e.verses / editionMax) * 60}%` }} />
-                <span className="tabular-nums text-slate-600 dark:text-slate-400">{n(e.verses)}</span>
-              </li>
-            ))}
-          </ul>
+          <RankedBars items={stats.editions.map((e) => ({ key: e.version, name: e.version, value: e.verses }))} format={n} nameWidth="w-20" />
         </section>
       )}
 
@@ -283,6 +272,14 @@ export default async function StatisticsPage({ params }: { params: Promise<{ loc
           <dt>{t("installations")}</dt>
           <dd className="text-right font-medium">{n(stats.community.installationsActive30d)}</dd>
         </dl>
+        {stats.community.installationsByPlugin.length > 0 && (
+          <RankedBars
+            items={stats.community.installationsByPlugin.map((p) => ({ key: p.plugin, name: pluginName(p.plugin), value: p.active30d }))}
+            format={n}
+            nameWidth="w-36"
+            label={t("installations")}
+          />
+        )}
       </section>
     </main>
   );

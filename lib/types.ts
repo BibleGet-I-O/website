@@ -146,5 +146,6 @@ export type Statistics = {
   editions: { version: string; verses: number }[];
   /** From the v3 history only: v4 stores no geolocation. */
   countries: { country: string; requests: number }[];
-  community: { applications: number; installationsActive30d: number };
+  /** `installationsByPlugin` adds up to `installationsActive30d`, most first; empty from an endpoint that has no breakdown yet. */
+  community: { applications: number; installationsActive30d: number; installationsByPlugin: { plugin: string; active30d: number }[] };
 };

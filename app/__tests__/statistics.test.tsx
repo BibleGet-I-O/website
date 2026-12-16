@@ -44,7 +44,7 @@ const stats = (over: object = {}) => ({
   },
   editions: [{ version: "NABRE", verses: 1371364 }, { version: "DRB", verses: 5 }],
   countries: [{ country: "IT", requests: 186994 }],
-  community: { applications: 3, installationsActive30d: 7 },
+  community: { applications: 3, installationsActive30d: 7, installationsByPlugin: [{ plugin: "mediawiki", active30d: 6 }, { plugin: "google-docs", active30d: 1 }, { plugin: "newthing", active30d: 0 }] },
   ...over,
 });
 
@@ -119,6 +119,52 @@ describe("statistics page", () => {
     const community = screen.getByRole("region", { name: "Community" });
     expect(within(community).getByText("Approved developer projects")).toBeTruthy();
     expect(within(community).getByText("7")).toBeTruthy();
+  });
+
+  it("breaksTheInstallationsDownByPlugin", async () => {
+    getStatistics.mockResolvedValue(stats());
+    await page();
+    const list = screen.getByRole("list", { name: "Plugin installations seen in the last 30 days" });
+    // a plugin this site has no name for yet keeps the endpoint's
+    expect(within(list).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["MediaWiki6", "Google Docs1", "newthing0"]);
+  });
+
+  it("keepsTheBarsInProportionAndDrawsNoneForZero", async () => {
+    getStatistics.mockResolvedValue(stats());
+    await page();
+    const list = screen.getByRole("list", { name: "Plugin installations seen in the last 30 days" });
+    const bars = [...list.querySelectorAll("[data-bar]")];
+    expect(bars).toHaveLength(2); // the plugin at zero has none
+    // a bar that could shrink in a narrow row would no longer be six times the other
+    expect(bars.every((b) => b.classList.contains("shrink-0"))).toBe(true);
+  });
+
+  it("showsOnlyTheTotalWhenTheEndpointHasNoBreakdownYet", async () => {
+    getStatistics.mockResolvedValue(stats({ community: { applications: 3, installationsActive30d: 7, installationsByPlugin: [] } }));
+    await page();
+    expect(screen.getByText("7")).toBeTruthy();
+    expect(screen.queryByRole("list", { name: "Plugin installations seen in the last 30 days" })).toBeNull();
+  });
+
+  it("givesTheChartsAVerticalScale", async () => {
+    getStatistics.mockResolvedValue(stats());
+    await page();
+    const ticks = (title: string) => {
+      const scale = screen.getByRole("region", { name: title }).querySelector("[data-scale]") as HTMLElement;
+      return [...scale.querySelectorAll("[data-tick]")].map((e) => e.textContent);
+    };
+    expect(ticks("Requests per month")).toEqual(["0", "1,000", "2,000", "3,000"]);
+    expect(ticks("Requests per year")).toEqual(["0", "1,000", "2,000", "3,000"]);
+    expect(ticks("The last seven days")).toEqual(["0", "2", "4", "6", "8", "10"]);
+  });
+
+  it("drawsTheBarsToTheScaleAndNotToTheTallestBar", async () => {
+    getStatistics.mockResolvedValue(stats());
+    await page();
+    const chart = screen.getByRole("img", { name: /^Requests per month/ });
+    const heights = [...chart.querySelectorAll("rect")].map((r) => Number(r.getAttribute("height")));
+    // 1,000, 2,500 and the reader's 400 on a scale that ends at 3,000
+    expect(heights.map((h) => Math.round(h * 10) / 10)).toEqual([33.3, 83.3, 13.3]);
   });
 
   it("saysSoWhenTheEndpointHasNoStatisticsYet", async () => {
