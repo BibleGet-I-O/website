@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 import { ApiUnavailable, NotFound, getBookNames, getStatistics } from "../api";
-import { countryName, rankedYears, verseLabel, yearlyTotals } from "../statistics";
+import { axisFormat, axisTicks, countryName, rankedYears, verseLabel, yearlyTotals } from "../statistics";
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
@@ -28,6 +28,39 @@ describe("yearlyTotals", () => {
   it("isEmptyForNoMonths", () => expect(yearlyTotals([])).toEqual([]));
 });
 
+describe("axisTicks", () => {
+  it.each([
+    [33698, [0, 10000, 20000, 30000, 40000]],
+    [2900, [0, 1000, 2000, 3000]],
+    [1000000, [0, 200000, 400000, 600000, 800000, 1000000]],
+    [45, [0, 10, 20, 30, 40, 50]],
+    [9, [0, 2, 4, 6, 8, 10]],
+    [3, [0, 1, 2, 3]],
+    [1, [0, 1]],
+    [0, [0, 1]],
+  ])("coversAPeakOf%iWithRoundNumbers", (peak, ticks) => expect(axisTicks(peak)).toEqual(ticks));
+
+  it("alwaysCoversThePeakWithAtMostFiveEvenWholeSteps", () => {
+    for (let peak = 1; peak < 3_000_000; peak = Math.ceil(peak * 1.07)) {
+      const ticks = axisTicks(peak);
+      const step = ticks[1];
+      expect(ticks[ticks.length - 1]).toBeGreaterThanOrEqual(peak);
+      expect(ticks[ticks.length - 1] - peak).toBeLessThan(step);
+      expect(ticks.length).toBeLessThanOrEqual(6);
+      expect(Number.isInteger(step)).toBe(true);
+      expect(ticks).toEqual(ticks.map((_, i) => i * step));
+    }
+  });
+});
+
+describe("axisFormat", () => {
+  it("writesAnAxisBelowTenThousandInFull", () => expect([0, 1000, 2000].map(axisFormat("en", 2000))).toEqual(["0", "1,000", "2,000"]));
+  it("shortensAnAxisThatReachesTenThousand", () => {
+    expect([0, 5000, 10000].map(axisFormat("en", 10000))).toEqual(["0", "5K", "10K"]);
+    expect([500000, 1000000].map(axisFormat("en", 1000000))).toEqual(["500K", "1M"]);
+  });
+});
+
 describe("verseLabel", () => {
   const names = new Map([[50, "John"]]);
   it("namesTheBook", () => expect(verseLabel({ book: 50, chapter: 3, verse: 16, hits: 1 }, names)).toBe("John 3:16"));
@@ -51,7 +84,7 @@ describe("getStatistics", () => {
     verses: { all_time: [{ book: 50, chapter: 3, verse: 16, hits: 8 }], by_year: { "2026": [{ book: 50, chapter: 3, verse: 16, hits: 2 }] } },
     editions: [{ version: "NABRE", verses: 11 }],
     countries: [{ country: "US", requests: 12 }],
-    community: { applications: 3, installations_active_30d: 7 },
+    community: { applications: 3, installations_active_30d: 7, installations_by_plugin: [{ plugin: "mediawiki", active_30d: 7 }, { plugin: "google-docs", active_30d: 0 }] },
   };
 
   it("mapsTheEndpointsFieldsAndUsesTheReadKeyWithAnHourOfCache", async () => {
@@ -66,7 +99,7 @@ describe("getStatistics", () => {
     expect(s.requests.quarterHourly).toEqual([{ ts: "2026-02-10T10:00:00Z", requests: 4 }]);
     expect(s.verses.allTime[0]).toEqual({ book: 50, chapter: 3, verse: 16, hits: 8 });
     expect(s.verses.byYear["2026"]).toHaveLength(1);
-    expect(s.community).toEqual({ applications: 3, installationsActive30d: 7 });
+    expect(s.community).toEqual({ applications: 3, installationsActive30d: 7, installationsByPlugin: [{ plugin: "mediawiki", active30d: 7 }, { plugin: "google-docs", active30d: 0 }] });
   });
 
   it("returnsEmptyListsWhenTheEndpointOmitsFields", async () => {
@@ -75,7 +108,7 @@ describe("getStatistics", () => {
     expect(s.requests.monthly).toEqual([]);
     expect(s.verses).toEqual({ allTime: [], byYear: {} });
     expect(s.editions).toEqual([]);
-    expect(s.community).toEqual({ applications: 0, installationsActive30d: 0 });
+    expect(s.community).toEqual({ applications: 0, installationsActive30d: 0, installationsByPlugin: [] });
   });
 
   it("isNotFoundWhenTheEndpointHasNoStatisticsRouteYet", async () => {

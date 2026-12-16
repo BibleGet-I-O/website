@@ -564,7 +564,11 @@ export async function getStatistics(): Promise<Statistics> {
     verses: { allTime: verseList(b.verses?.all_time), byYear },
     editions: (b.editions ?? []).map((e: Record<string, unknown>) => ({ version: String(e.version), verses: Number(e.verses) || 0 })),
     countries: (b.countries ?? []).map((c: Record<string, unknown>) => ({ country: String(c.country), requests: Number(c.requests) || 0 })),
-    community: { applications: Number(b.community?.applications) || 0, installationsActive30d: Number(b.community?.installations_active_30d) || 0 },
+    community: {
+      applications: Number(b.community?.applications) || 0,
+      installationsActive30d: Number(b.community?.installations_active_30d) || 0,
+      installationsByPlugin: (b.community?.installations_by_plugin ?? []).map((p: Record<string, unknown>) => ({ plugin: String(p.plugin), active30d: Number(p.active_30d) || 0 })),
+    },
   };
 }
 
