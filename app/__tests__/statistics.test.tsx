@@ -129,6 +129,16 @@ describe("statistics page", () => {
     expect(within(list).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["MediaWiki6", "Google Docs1", "newthing0"]);
   });
 
+  it("keepsTheBarsInProportionAndDrawsNoneForZero", async () => {
+    getStatistics.mockResolvedValue(stats());
+    await page();
+    const list = screen.getByRole("list", { name: "Plugin installations seen in the last 30 days" });
+    const bars = [...list.querySelectorAll("[data-bar]")];
+    expect(bars).toHaveLength(2); // the plugin at zero has none
+    // a bar that could shrink in a narrow row would no longer be six times the other
+    expect(bars.every((b) => b.classList.contains("shrink-0"))).toBe(true);
+  });
+
   it("showsOnlyTheTotalWhenTheEndpointHasNoBreakdownYet", async () => {
     getStatistics.mockResolvedValue(stats({ community: { applications: 3, installationsActive30d: 7, installationsByPlugin: [] } }));
     await page();

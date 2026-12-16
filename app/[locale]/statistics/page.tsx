@@ -7,6 +7,7 @@ import { countryName, pluginName, rankedYears, verseLabel, yearlyTotals } from "
 import type { Statistics } from "@/lib/types";
 import { AreaChart } from "@/components/AreaChart";
 import { BarChart } from "@/components/BarChart";
+import { RankedBars } from "@/components/RankedBars";
 
 /** The statistics page: how the API is used, from the endpoint's monthly distillation of its request log. */
 export default async function StatisticsPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -49,8 +50,6 @@ export default async function StatisticsPage({ params }: { params: Promise<{ loc
   const recent = stats.requests.quarterHourly;
   const recentPeak = Math.max(0, ...recent.map((q) => q.requests));
   const ranked = rankedYears(stats.verses.byYear);
-  const editionMax = Math.max(1, ...stats.editions.map((e) => e.verses));
-  const pluginMax = Math.max(1, ...stats.community.installationsByPlugin.map((p) => p.active30d));
   const hasReader = monthly.some((m) => m.reader > 0);
   const yearPeak = Math.max(0, ...years.map((y) => y.requests + y.reader));
   const legend = (
@@ -242,15 +241,7 @@ export default async function StatisticsPage({ params }: { params: Promise<{ loc
             {t("editionsTitle")}
           </h2>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{t("editionsNote")}</p>
-          <ul className="mt-3 space-y-1">
-            {stats.editions.map((e) => (
-              <li key={e.version} className="flex items-center gap-3 text-sm">
-                <span className="w-20 shrink-0 font-medium">{e.version}</span>
-                <span aria-hidden className="h-3 rounded-sm bg-sky-600 dark:bg-sky-400" style={{ width: `${(e.verses / editionMax) * 60}%` }} />
-                <span className="tabular-nums text-slate-600 dark:text-slate-400">{n(e.verses)}</span>
-              </li>
-            ))}
-          </ul>
+          <RankedBars items={stats.editions.map((e) => ({ key: e.version, name: e.version, value: e.verses }))} format={n} nameWidth="w-20" />
         </section>
       )}
 
@@ -282,17 +273,12 @@ export default async function StatisticsPage({ params }: { params: Promise<{ loc
           <dd className="text-right font-medium">{n(stats.community.installationsActive30d)}</dd>
         </dl>
         {stats.community.installationsByPlugin.length > 0 && (
-          <ul aria-label={t("installations")} className="mt-3 space-y-1">
-            {stats.community.installationsByPlugin.map((p) => (
-              <li key={p.plugin} className="flex items-center gap-3 text-sm">
-                <span className="w-36 shrink-0 font-medium">{pluginName(p.plugin)}</span>
-                {p.active30d > 0 && (
-                  <span aria-hidden className="h-3 min-w-0.5 rounded-r-sm bg-sky-600 dark:bg-sky-400" style={{ width: `${(p.active30d / pluginMax) * 50}%` }} />
-                )}
-                <span className="tabular-nums text-slate-600 dark:text-slate-400">{n(p.active30d)}</span>
-              </li>
-            ))}
-          </ul>
+          <RankedBars
+            items={stats.community.installationsByPlugin.map((p) => ({ key: p.plugin, name: pluginName(p.plugin), value: p.active30d }))}
+            format={n}
+            nameWidth="w-36"
+            label={t("installations")}
+          />
         )}
       </section>
     </main>
